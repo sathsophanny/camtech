@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Camtech</title>
+<meta name="description" content="Camtech - phones, laptops and gadgets, order on Telegram">
+<meta name="theme-color" content="#6ea8ff">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--main:#6ea8ff;--main-dark:#2f6fe0;--main-soft:#e8f0ff;--bg:#f5f8ff;--card:#fff;--text:#14213d;--hint:#6b7a99;--line:#dde7fb;--red:#e5484d;--btn-text:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:0 0 100px;font-family:system-ui,-apple-system,"Noto Sans Khmer","Khmer OS",sans-serif;background:var(--bg);color:var(--text)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--main-dark);outline-offset:2px}
+.wrap{padding:0 14px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.brandname{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem}
+.logo{width:32px;height:32px;border-radius:50%;background:var(--main);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.lang{display:flex;gap:6px}
+.lang button{background:var(--main-soft);color:var(--text);border:0;padding:6px 11px;border-radius:16px;font-size:.82rem}
+.lang button.on{background:var(--main-dark);color:#fff}
+
+/* hero */
+.hero{margin:14px;border-radius:18px;padding:26px 20px;background:linear-gradient(135deg,#6ea8ff 0%,#a9c8ff 60%,#e3eeff 100%);color:#0d2750;position:relative;overflow:hidden}
+.hero h1{margin:0 0 6px;font-size:1.6rem;line-height:1.2;letter-spacing:.3px}
+.hero p{margin:0 0 14px;font-size:.92rem;opacity:.85}
+.hero .cta{background:#fff;color:var(--main-dark);border:0;padding:10px 20px;border-radius:22px;font-weight:700}
+.hero .banner{display:block;width:calc(100% + 40px);max-width:none;margin:12px -20px -26px;pointer-events:none}
+.hero .banner[hidden]{display:none}
+.hero .deco{position:absolute;right:-6px;bottom:-14px;font-size:5.5rem;opacity:.35}
+
+/* search + chips */
+#search{width:100%;padding:12px 16px;border-radius:24px;border:1px solid var(--line);background:#fff;color:var(--text);font:inherit}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);border-radius:20px;padding:7px 15px;background:#fff;color:var(--text);font-size:.88rem}
+.chip.on{background:var(--main-dark);border-color:var(--main-dark);color:#fff}
+
+/* section titles */
+.sec{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
+.sec h2{margin:0;font-size:1.08rem;display:flex;align-items:center;gap:8px}
+.sec h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--main-dark)}
+.sec a{color:var(--main-dark);font-size:.88rem;font-weight:600;background:none;border:0;padding:4px 0}
+
+/* product cards */
+.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row .item{flex:none;width:158px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.photo{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:2.8rem;background:var(--main-soft);position:relative}
+.photo img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:8px;left:8px;background:var(--main-dark);color:#fff;font-size:.68rem;padding:3px 8px;border-radius:10px;z-index:2;font-weight:600}
+.item.sold .photo::after{content:attr(data-sold);position:absolute;inset:0;background:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;color:var(--red);font-weight:700;font-size:.9rem}
+.info{padding:10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.brand{color:var(--main-dark);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.name{font-weight:600;font-size:.86rem;text-transform:uppercase;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.catlabel{color:var(--hint);font-size:.72rem;text-transform:uppercase}
+.price{font-size:1.05rem;font-weight:800;color:var(--text);margin-top:2px}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px}
+.qty button{width:34px;height:34px;border:0;border-radius:50%;background:var(--main-dark);color:#fff;font-size:1.25rem;line-height:1}
+.qty button:disabled{opacity:.3}
+.qty span{min-width:24px;text-align:center;font-weight:700}
+.empty{color:var(--hint);text-align:center;padding:30px 0}
+
+/* footer */
+.foot{margin-top:28px;background:#fff;border-top:1px solid var(--line);padding:22px 14px 26px}
+.foot h3{margin:0 0 10px;font-size:1rem}
+.foot .line{display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-size:.9rem}
+.foot a{color:var(--main-dark);text-decoration:none;font-weight:600}
+.foot .pay{margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.foot .tag{background:var(--main-soft);color:var(--main-dark);padding:5px 12px;border-radius:14px;font-size:.8rem;font-weight:700}
+.foot .copy{margin-top:16px;color:var(--hint);font-size:.78rem}
+
+/* cart bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+.bar button,.big{width:100%;padding:14px;border:0;border-radius:26px;background:var(--main-dark);color:#fff;font-size:1rem;font-weight:700}
+.bar button:disabled{background:#c3cde2}
+
+/* checkout */
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.pre{white-space:pre-line}
+.pay2 img,.box.pay img{display:block;max-width:220px;width:100%;margin:10px auto;border-radius:10px}
+.box.pay .num{font-size:1.2rem;font-weight:700;letter-spacing:.5px}
+.two{display:flex;gap:10px;margin-top:10px}
+.two button{flex:1;padding:12px;border-radius:24px;background:#fff;color:var(--text);border:1px solid var(--line)}
+.warn{background:#fff3cd;color:#664d03;border-radius:10px;padding:10px;margin-bottom:12px;font-size:.9rem}
+.note{color:var(--hint);font-size:.85rem;margin-top:8px}
+/* product page */
+.dback{background:none;border:0;color:var(--main-dark);font-weight:700;padding:12px 0;font-size:.95rem}
+.dphoto{aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:var(--main-soft);display:flex;align-items:center;justify-content:center;font-size:7rem;position:relative}
+.dphoto img{width:100%;height:100%;object-fit:cover}
+.dphoto.sold::after{content:attr(data-sold);position:absolute;inset:0;background:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;color:var(--red);font-weight:700;font-size:1.2rem}
+.dname{font-size:1.25rem;font-weight:800;text-transform:uppercase;line-height:1.3;margin:14px 0 4px}
+.dmeta{color:var(--hint);font-size:.85rem;text-transform:uppercase}
+.dmeta b{color:var(--main-dark)}
+.pid{color:var(--main-dark);font-weight:800}
+.cdesc{color:var(--hint);font-size:.74rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.ddesc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 6px;font-size:.92rem;line-height:1.6;white-space:pre-line}
+.ddesc b{display:block;margin-bottom:4px;font-size:.85rem;color:var(--main-dark)}
+.dprice{font-size:1.7rem;font-weight:800;margin:10px 0}
+.dlabel{font-size:.85rem;color:var(--hint);margin:14px 0 6px}
+.dqty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:24px;background:#fff;overflow:hidden}
+.dqty button{width:44px;height:44px;border:0;background:none;font-size:1.4rem;color:var(--main-dark)}
+.dqty span{min-width:40px;text-align:center;font-weight:700;font-size:1.05rem}
+.dadd{margin-top:16px}
+.dadd:disabled{background:#c3cde2}
+.incart{color:var(--main-dark);font-size:.85rem;margin-top:8px;font-weight:600}
+.item .photo,.item .name{cursor:pointer}
+.form label{display:block;font-weight:700;font-size:.9rem;margin:14px 0 6px}
+.form label:first-child{margin-top:0}
+.form .req{color:var(--red)}
+.form input,.form textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text);font:inherit}
+.form textarea{min-height:78px;resize:vertical}
+.form .err{border-color:var(--red);background:#fff6f6}
+.feenote{background:var(--main-soft);color:#0d2750;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:.92rem;font-weight:600;line-height:1.5}
+.coupon{display:flex;gap:8px}
+.coupon input{flex:1;width:auto;min-width:0;text-transform:uppercase}
+.coupon button{flex:none;padding:0 18px;border:0;border-radius:12px;background:var(--main-dark);color:#fff;font-weight:700}
+.coupon button:disabled{opacity:.5}
+.cmsg{font-size:.88rem;margin-top:8px;font-weight:600}
+.cmsg.ok{color:#1c7c4d}
+.cmsg.bad{color:var(--red)}
+/* product pop-up */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.modal.hide{display:none}
+.mback{position:absolute;inset:0;background:rgba(13,39,80,.55)}
+.msheet{position:relative;width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;background:var(--bg);border-radius:22px 22px 0 0;animation:sheetUp .22s ease-out;box-shadow:0 -8px 30px rgba(13,39,80,.25)}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+.mbody{overflow-y:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.mclose{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:var(--text);font-size:1.1rem;box-shadow:0 2px 8px rgba(13,39,80,.28)}
+.mbody .dphoto{aspect-ratio:16/10;font-size:5rem;margin-top:0}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.mbtns .big{font-size:.95rem;padding:13px 8px}
+.big.alt{background:#fff;color:var(--main-dark);border:2px solid var(--main-dark)}
+.big.alt:disabled,.mbtns .big:disabled{background:#c3cde2;color:#fff;border-color:#c3cde2}
+.viewcart{width:100%;margin-top:10px;padding:12px;border-radius:24px;border:1px solid var(--line);background:#fff;color:var(--main-dark);font-weight:700}
+.hide{display:none}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brandname"><div class="logo">💻</div><span id="title"></span></div>
+  <div class="lang"><button id="en" class="on">EN</button><button id="km">ខ្មែរ</button></div>
+</div>
+
+<main id="shop">
+  <section class="hero">
+    <h1 id="heroTitle"></h1>
+    <p id="heroSub"></p>
+    <button class="cta" id="heroBtn"></button>
+    <img class="banner" id="banner" alt="" hidden>
+    <div class="deco">⚡</div>
+  </section>
+
+  <div class="wrap">
+    <input id="search" type="search" autocomplete="off">
+    <div class="chips" id="chips"></div>
+
+    <div id="bestWrap">
+      <div class="sec"><h2 id="bestTitle"></h2><button class="a" id="viewAll" style="background:none;border:0;color:var(--main-dark);font-weight:600"></button></div>
+      <div class="row" id="best"></div>
+    </div>
+
+    <div id="usedWrap">
+      <div class="sec"><h2 id="usedTitle"></h2><button class="a" id="usedAll" style="background:none;border:0;color:var(--main-dark);font-weight:600"></button></div>
+      <div class="row" id="usedRow"></div>
+    </div>
+
+    <div class="sec" id="allAnchor"><h2 id="allTitle"></h2></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hide" id="none"></div>
+  </div>
+
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<main id="checkout" class="hide wrap" style="padding-top:16px">
+  <h2 id="orderTitle" style="margin-top:0"></h2>
+  <div class="warn hide" id="warn"></div>
+  <div class="box pre" id="summary"></div>
+  <div class="box form" id="info">
+    <label for="fPhone" id="lPhone"></label>
+    <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30">
+    <label for="fAddr" id="lAddr"></label>
+    <textarea id="fAddr" maxlength="300"></textarea>
+    <label for="fNote" id="lNote"></label>
+    <textarea id="fNote" maxlength="300"></textarea>
+  </div>
+  <div class="box form hide" id="couponBox">
+    <label for="fCoupon" id="lCoupon"></label>
+    <div class="coupon">
+      <input id="fCoupon" maxlength="30" autocomplete="off" autocapitalize="characters">
+      <button type="button" id="applyCoupon"></button>
+    </div>
+    <div class="cmsg" id="couponMsg"></div>
+  </div>
+  <div class="box pay" id="pay"></div>
+  <div class="feenote" id="feeNote"></div>
+  <button class="big" id="send"></button>
+  <div class="two"><button id="copy"></button><button id="back"></button></div>
+  <div class="note" id="sendNote"></div>
+</main>
+
+<div id="modal" class="modal hide" role="dialog" aria-modal="true">
+  <div class="mback" id="mBack"></div>
+  <div class="msheet">
+    <button class="mclose" id="mClose" aria-label="Close">✕</button>
+    <div class="mbody" id="detail"></div>
+  </div>
+</div>
+
+<main id="paid" class="hide wrap" style="padding-top:16px"></main>
+
+<div class="bar" id="bar"><button id="cartBtn" disabled></button></div>
+
+<script>
+/* ========= EDIT THIS PART ========= */
+const SHOP_NAME = { en: "Camtech", km: "Camtech" };
+const OWNER_USERNAME = "your_username";   // your Telegram username, no @
+const CURRENCY = "$";
+const BANNER = "banner.svg";   // picture at the top of the home page. Use your own photo file name, or "" for a plain colour banner.
+const DELIVERY_FEE = 2;   // flat delivery fee added to every order. Set 0 for free delivery.
+
+// Paid-order bot
+const SCRIPT_URL = "";   // paste your Apps Script Web app URL here (ends with /exec)
+const BOT_USERNAME = "your_bot_username";   // no @
+
+// ABA payment shown at checkout. Leave "" to hide a line.
+const ABA = {
+  name:   "",   // your ABA account name
+  number: "",   // your ABA account number
+  qr:     ""    // file name or link of your ABA QR picture, e.g. "aba-qr.jpg"
+};
+
+// Contact shown in the page footer. Leave "" to hide a line.
+const CONTACT = {
+  phone:    "",                       // e.g. "012345678"
+  location: "Phnom Penh, Cambodia",
+  facebook: "",                       // full link, e.g. "https://www.facebook.com/yourpage"
+  instagram:""                        // full link
+};
+
+const CATEGORIES = [
+  { id: "phone",  en: "Phones",      km: "ទូរស័ព្ទ" },
+  { id: "laptop", en: "Laptops",     km: "កុំព្យូទ័រ" },
+  { id: "audio",  en: "Audio",       km: "សំឡេង" },
+  { id: "watch",  en: "Watches",     km: "នាឡិកា" },
+  { id: "power",  en: "Power",       km: "ថ្ម និងឆ្នាំងសាក" },
+  { id: "acc",    en: "Accessories", km: "គ្រឿងបន្ថែម" }
+];
+
+// used:true = shows in the Second hand section.  best:true = shows in Best sellers. soldOut:true = shows "Sold out".
+// image: link to a photo, or "" to show the emoji.
+const PRODUCTS = [
+  { id:1,  cat:"phone",  emoji:"📱", image:"", price:199, brand:"Brand", best:true,  soldOut:false, name:{en:"Smartphone 128GB", km:"ស្មាតហ្វូន 128GB"},
+    desc:{en:"6.5-inch display, 128GB storage, 5000mAh battery.\nWarranty: 12 months.", km:"អេក្រង់ 6.5 អ៊ីញ ទំហំ 128GB ថ្ម 5000mAh។\nការធានា៖ ១២ខែ។"} },
+  { id:2,  cat:"phone",  emoji:"📱", image:"", price:299, brand:"Brand", best:false, soldOut:false, name:{en:"Smartphone 256GB", km:"ស្មាតហ្វូន 256GB"},
+    desc:{en:"6.7-inch display, 256GB storage, fast charging.\nWarranty: 12 months.", km:"អេក្រង់ 6.7 អ៊ីញ ទំហំ 256GB សាកលឿន។\nការធានា៖ ១២ខែ។"} },
+  { id:3,  cat:"laptop", emoji:"💻", image:"", price:450, brand:"Brand", best:true,  soldOut:false, name:{en:"Laptop 14-inch 8GB/256GB", km:"កុំព្យូទ័រយួរដៃ 14 អ៊ីញ 8GB/256GB"},
+    desc:{en:"14-inch screen, 8GB RAM, 256GB SSD. Good for study and office work.\nWarranty: 12 months.", km:"អេក្រង់ 14 អ៊ីញ RAM 8GB SSD 256GB សមស្របសម្រាប់រៀន និងធ្វើការ។\nការធានា៖ ១២ខែ។"} },
+  { id:4,  cat:"audio",  emoji:"🎧", image:"", price:25,  brand:"Brand", best:true,  soldOut:false, name:{en:"Wireless Earbuds", km:"កាសស្តាប់ឥតខ្សែ"},
+    desc:{en:"Bluetooth 5.3, up to 20 hours with the case.\nWarranty: 3 months.", km:"Bluetooth 5.3 ប្រើបាន 20 ម៉ោងជាមួយប្រអប់សាក។\nការធានា៖ ៣ខែ។"} },
+  { id:5,  cat:"audio",  emoji:"🔊", image:"", price:18,  brand:"Brand", best:false, soldOut:false, name:{en:"Bluetooth Speaker", km:"ឧបករណ៍បំពងសំឡេង Bluetooth"},
+    desc:{en:"Portable speaker with strong bass, 8 hours of play time.\nWarranty: 3 months.", km:"បំពងសំឡេងតូចយួរដៃ បាសខ្លាំង ប្រើបាន 8 ម៉ោង។\nការធានា៖ ៣ខែ។"} },
+  { id:6,  cat:"watch",  emoji:"⌚", image:"", price:35,  brand:"Brand", best:true,  soldOut:false, name:{en:"Smart Watch", km:"នាឡិកាឆ្លាតវៃ"},
+    desc:{en:"Heart-rate and step tracking, message alerts, 7-day battery.\nWarranty: 6 months.", km:"វាស់ចង្វាក់បេះដូង រាប់ជំហាន ជូនដំណឹងសារ ថ្មប្រើបាន 7 ថ្ងៃ។\nការធានា៖ ៦ខែ។"} },
+  { id:7,  cat:"power",  emoji:"🔌", image:"", price:8,   brand:"Brand", best:false, soldOut:false, name:{en:"Fast Charger 20W", km:"ក្បាលសាកលឿន 20W"},
+    desc:{en:"20W USB-C fast charger.\nWarranty: 3 months.", km:"ក្បាលសាកលឿន 20W USB-C។\nការធានា៖ ៣ខែ។"} },
+  { id:8,  cat:"power",  emoji:"🔋", image:"", price:15,  brand:"Brand", best:true,  soldOut:false, name:{en:"Power Bank 10000mAh", km:"ថ្មបម្រុង 10000mAh"},
+    desc:{en:"10000mAh, two USB ports plus USB-C.\nWarranty: 6 months.", km:"10000mAh មានរន្ធ USB ពីរ និង USB-C។\nការធានា៖ ៦ខែ។"} },
+  { id:9,  cat:"acc",    emoji:"🖱️", image:"", price:6,   brand:"Brand", best:false, soldOut:false, name:{en:"Wireless Mouse", km:"ម៉ៅស៍ឥតខ្សែ"},
+    desc:{en:"2.4GHz wireless mouse, quiet click.\nWarranty: 3 months.", km:"ម៉ៅស៍ឥតខ្សែ 2.4GHz ចុចស្ងាត់។\nការធានា៖ ៣ខែ។"} },
+  { id:10, cat:"acc",    emoji:"📲", image:"", price:3,   brand:"Brand", best:false, soldOut:true,  name:{en:"Phone Case", km:"ស្រោមទូរស័ព្ទ"},
+    desc:{en:"Shockproof clear case.", km:"ស្រោមថ្លាការពារការប៉ះទង្គិច។"} },
+  { id:11, cat:"acc",    emoji:"🔗", image:"", price:2,   brand:"Brand", best:false, soldOut:false, name:{en:"USB-C Cable 1m", km:"ខ្សែ USB-C 1ម៉ែត្រ"},
+    desc:{en:"1 metre braided USB-C cable.", km:"ខ្សែ USB-C បត់ 1 ម៉ែត្រ។"} },
+  { id:12, cat:"phone", used:true,   emoji:"📱", image:"", price:120, brand:"Brand", best:false, soldOut:false, name:{en:"Second Hand Smartphone 128GB", km:"ស្មាតហ្វូនមួយទឹក 128GB"},
+    desc:{en:"Second hand, 90% condition, tested and working.\nBattery health: 85%.\nWarranty: 1 month.", km:"ទំនិញមួយទឹក ស្ថានភាព 90% ត្រួតពិនិត្យរួច ប្រើបានល្អ។\nសុខភាពថ្ម៖ 85%។\nការធានា៖ ១ខែ។"} },
+  { id:13, cat:"laptop", used:true,   emoji:"💻", image:"", price:220, brand:"Brand", best:false, soldOut:false, name:{en:"Second Hand Laptop 14-inch", km:"កុំព្យូទ័រយួរដៃមួយទឹក 14 អ៊ីញ"},
+    desc:{en:"Second hand, 85% condition, 8GB RAM, 256GB SSD.\nWarranty: 1 month.", km:"ទំនិញមួយទឹក ស្ថានភាព 85% RAM 8GB SSD 256GB។\nការធានា៖ ១ខែ។"} },
+  { id:14, cat:"watch", used:true,   emoji:"⌚", image:"", price:18,  brand:"Brand", best:false, soldOut:false, name:{en:"Second Hand Smart Watch", km:"នាឡិកាឆ្លាតវៃមួយទឹក"},
+    desc:{en:"Second hand, 90% condition, works with the charger.\nWarranty: 1 week.", km:"ទំនិញមួយទឹក ស្ថានភាព 90% មានឆ្នាំងសាក។\nការធានា៖ ១សប្តាហ៍។"} }
+];
+/* ========= END OF EDIT PART ========= */
+
+const T = {
+ en:{search:"Search products", all:"All", best:"Best sellers", every:"All products", sold:"Out of stock", bestBadge:"Best seller",
+     viewAll:"View all", none:"No products found", cart:"View order", pick:"Choose products", order:"Your order", total:"Total",
+     back:"Back", send:"Send order to shop", copy:"Copy order", hello:"Hello, I want to order:", name:"Name",
+     pay:"Pay by ABA", acc:"Account name", accno:"Account number", payNote:"Pay, then send the order and your payment screenshot.",
+     cod:"No ABA details set yet.", warn:"Shop owner: set OWNER_USERNAME in index.html.", copied:"Copied!",
+     note:"If Telegram does not open, tap Copy order and send it to @",
+     heroSub:"Phones, laptops and gadgets at great prices. Order easily on Telegram.", shopNow:"Shop now",
+     contact:"Contact us", payment:"Payment", rights:"All rights reserved.",
+     addCart:"Add to cart", added:"Added ✓", qtyL:"Quantity", related:"Related products", by:"by", inCart:"In your cart", details:"Details", orderNow:"Order now", viewCart:"View cart", closeL:"Close", usedTitle:"Second hand", usedBadge:"Second hand",
+     phoneL:"Phone number", addrL:"Delivery address", noteL:"Description / note (optional)",
+     phoneP:"e.g. 012 345 678", addrP:"House no., street, village, city", noteP:"Anything we should know? e.g. delivery time, skin type",
+     needInfo:"Please fill in your phone number and address.",
+     feeNote:"Delivery fee is added when you pay.", delivery:"Delivery fee", subtotal:"Items",
+     couponL:"Coupon code", couponP:"Enter coupon code", applyL:"Apply", discount:"Discount", couponOk:"Coupon applied",
+     coupon_invalid:"Invalid coupon code", coupon_expired:"This coupon has expired", coupon_used:"You already used this coupon", coupon_limit:"This coupon is no longer available",
+     couponFail:"Could not check the coupon. Please try again.",
+     needTg:"Please open the shop from the Telegram bot to use a coupon."},
+ km:{search:"ស្វែងរកផលិតផល", all:"ទាំងអស់", best:"លក់ដាច់ជាងគេ", every:"ផលិតផលទាំងអស់", sold:"មិនមានស្តុក", bestBadge:"លក់ដាច់ជាងគេ",
+     viewAll:"មើលទាំងអស់", none:"រកមិនឃើញផលិតផល", cart:"មើលការកុម្ម៉ង់", pick:"ជ្រើសរើសផលិតផល", order:"ការកុម្ម៉ង់របស់អ្នក", total:"សរុប",
+     back:"ត្រឡប់ក្រោយ", send:"ផ្ញើការកុម្ម៉ង់ទៅហាង", copy:"ចម្លងការកុម្ម៉ង់", hello:"សួស្តី ខ្ញុំចង់កុម្ម៉ង់៖", name:"ឈ្មោះ",
+     pay:"បង់ប្រាក់តាម ABA", acc:"ឈ្មោះគណនី", accno:"លេខគណនី", payNote:"សូមបង់ប្រាក់ រួចផ្ញើការកុម្ម៉ង់ និងរូបថតការបង់ប្រាក់។",
+     cod:"មិនទាន់មានព័ត៌មាន ABA។", warn:"ម្ចាស់ហាង៖ សូមកំណត់ OWNER_USERNAME ក្នុង index.html។", copied:"បានចម្លង!",
+     note:"បើ Telegram មិនបើក សូមចុច ចម្លងការកុម្ម៉ង់ រួចផ្ញើទៅ @",
+     heroSub:"ទូរស័ព្ទ កុំព្យូទ័រ និងឧបករណ៍ឌីជីថល តម្លៃសមរម្យ។ កុម្ម៉ង់ងាយៗតាម Telegram។", shopNow:"ទិញឥឡូវនេះ",
+     contact:"ទាក់ទងមកពួកយើង", payment:"វិធីបង់ប្រាក់", rights:"រក្សាសិទ្ធិគ្រប់យ៉ាង។",
+     addCart:"ដាក់ចូលកន្ត្រក", added:"បានដាក់ចូល ✓", qtyL:"បរិមាណ", related:"ផលិតផលពាក់ព័ន្ធ", by:"ដោយ", inCart:"ក្នុងកន្ត្រករបស់អ្នក", details:"ព័ត៌មានលម្អិត", orderNow:"កុម្ម៉ង់ឥឡូវ", viewCart:"មើលកន្ត្រក", closeL:"បិទ", usedTitle:"ទំនិញមួយទឹក", usedBadge:"មួយទឹក",
+     phoneL:"លេខទូរស័ព្ទ", addrL:"អាសយដ្ឋានដឹកជញ្ជូន", noteL:"ការពិពណ៌នា / កំណត់ចំណាំ (មិនបង្ខំ)",
+     phoneP:"ឧ. 012 345 678", addrP:"ផ្ទះលេខ ផ្លូវ ភូមិ ខណ្ឌ/ក្រុង", noteP:"មានអ្វីចង់ប្រាប់ពួកយើង? ឧ. ម៉ោងដឹក ប្រភេទស្បែក",
+     needInfo:"សូមបំពេញលេខទូរស័ព្ទ និងអាសយដ្ឋាន។",
+     feeNote:"ថ្លៃដឹកជញ្ជូន និងបូកបញ្ចូលនៅពេលទូទាត់", delivery:"ថ្លៃដឹកជញ្ជូន", subtotal:"ទំនិញ",
+     couponL:"កូដបញ្ចុះតម្លៃ", couponP:"បញ្ចូលកូដបញ្ចុះតម្លៃ", applyL:"ប្រើកូដ", discount:"បញ្ចុះតម្លៃ", couponOk:"បានប្រើកូដ",
+     coupon_invalid:"កូដមិនត្រឹមត្រូវ", coupon_expired:"កូដនេះផុតកំណត់ហើយ", coupon_used:"អ្នកបានប្រើកូដនេះរួចហើយ", coupon_limit:"កូដនេះអស់ចំនួនប្រើប្រាស់ហើយ",
+     couponFail:"មិនអាចពិនិត្យកូដបានទេ សូមព្យាយាមម្តងទៀត។",
+     needTg:"សូមបើកហាងតាម Telegram Bot ដើម្បីប្រើកូដបញ្ចុះតម្លៃ។"}
+};
+
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+let lang = "en", cat = "all", q = "", usedOnly = false;
+const cart = {};
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+const money = n => CURRENCY + (Math.round(n*100)/100).toFixed(2);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const total = () => PRODUCTS.reduce((s,p) => s + (cart[p.id]||0)*p.price, 0);
+const count = () => Object.values(cart).reduce((a,b) => a+b, 0);
+let applied = null, couponErr = "", couponDetail = "";
+const grand = () => count() ? Math.max(0, Math.round((total() + DELIVERY_FEE - (applied ? applied.discount : 0))*100)/100) : 0;
+function resetCoupon(){ applied = null; couponErr = ""; couponDetail = ""; renderCouponMsg(); }
+function renderCouponMsg(){
+  const m = $("couponMsg");
+  if (applied) { m.className = "cmsg ok"; m.textContent = "✓ " + t("couponOk") + ": " + applied.code + " (−" + money(applied.discount) + ")"; }
+  else if (couponErr) { m.className = "cmsg bad"; m.textContent = t(couponErr) + (couponErr === "couponFail" && couponDetail ? " (" + couponDetail + ")" : ""); }
+  else { m.className = "cmsg"; m.textContent = ""; }
+}
+const info = () => ({ phone: $("fPhone").value.trim(), address: $("fAddr").value.trim(), note: $("fNote").value.trim() });
+const catName = id => { const c = CATEGORIES.find(x => x.id === id); return c ? c[lang] : ""; };
+
+function card(p){
+  const n = cart[p.id]||0;
+  const photo = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : p.emoji;
+  const ctl = p.soldOut ? "" : `<div class="qty">
+      <button data-id="${p.id}" data-d="-1" ${n?"":"disabled"} aria-label="-">−</button><span>${n}</span>
+      <button data-id="${p.id}" data-d="1" aria-label="+">+</button></div>`;
+  return `<div class="item ${p.soldOut?"sold":""}">
+    ${p.used?`<div class="badge">${t("usedBadge")}</div>`:(p.best?`<div class="badge">${t("bestBadge")}</div>`:"")}
+    <div class="photo" data-open="${p.id}" data-sold="${esc(t("sold"))}">${photo}</div>
+    <div class="info"><div class="brand">${esc(p.brand||"")}</div>
+    <div class="name" data-open="${p.id}"><span class="pid">#${p.id}</span> ${esc(p.name[lang])}</div>
+    <div class="cdesc">${p.desc ? esc(String(p.desc[lang]).split("\n")[0]) : ""}</div>
+    <div class="catlabel">${esc(catName(p.cat))}</div>
+    <div class="price">${money(p.price)}</div>${ctl}</div></div>`;
+}
+
+function renderFooter(){
+  const rows = [];
+  if (CONTACT.phone) rows.push(`<div class="line">📞 <a href="tel:${esc(CONTACT.phone)}">${esc(CONTACT.phone)}</a></div>`);
+  if (OWNER_USERNAME) rows.push(`<div class="line">✈️ <a href="https://t.me/${esc(OWNER_USERNAME)}" target="_blank" rel="noopener">@${esc(OWNER_USERNAME)}</a></div>`);
+  if (CONTACT.location) rows.push(`<div class="line">📍 <span>${esc(CONTACT.location)}</span></div>`);
+  if (CONTACT.facebook) rows.push(`<div class="line">📘 <a href="${esc(CONTACT.facebook)}" target="_blank" rel="noopener">Facebook</a></div>`);
+  if (CONTACT.instagram) rows.push(`<div class="line">📷 <a href="${esc(CONTACT.instagram)}" target="_blank" rel="noopener">Instagram</a></div>`);
+  $("foot").innerHTML = `<h3>${t("contact")}</h3>${rows.join("")}
+    <div class="pay"><b style="font-size:.9rem">${t("payment")}:</b><span class="tag">ABA</span><span class="tag">KHQR</span></div>
+    <div class="copy">© ${new Date().getFullYear()} ${esc(SHOP_NAME[lang])}. ${t("rights")}</div>`;
+}
+
+function renderShop(){
+  $("title").textContent = SHOP_NAME[lang];
+  $("heroTitle").textContent = SHOP_NAME[lang];
+  $("heroSub").textContent = t("heroSub");
+  $("heroBtn").textContent = t("shopNow");
+  $("viewAll").textContent = t("viewAll");
+  $("search").placeholder = t("search");
+  $("chips").innerHTML = [{id:"all",en:t("all"),km:t("all")}].concat(CATEGORIES)
+    .map(c => `<button class="chip ${c.id===cat && !usedOnly?"on":""}" data-cat="${c.id}">${esc(c[lang])}</button>`).join("");
+  const list = PRODUCTS.filter(p =>
+    (cat==="all" || p.cat===cat) && (!usedOnly || p.used) &&
+    ((p.name.en+" "+p.name.km+" "+(p.brand||"")).toLowerCase().includes(q) || q === String(p.id) || q === "#"+p.id));
+  const best = list.filter(p => p.best);
+  $("bestWrap").classList.toggle("hide", !best.length || q !== "" || usedOnly);
+  const used = list.filter(p => p.used);
+  $("usedWrap").classList.toggle("hide", !used.length || q !== "" || usedOnly);
+  $("usedTitle").textContent = t("usedTitle");
+  $("usedAll").textContent = t("viewAll");
+  $("usedRow").innerHTML = used.map(card).join("");
+  $("bestTitle").textContent = t("best");
+  $("best").innerHTML = best.map(card).join("");
+  $("allTitle").textContent = usedOnly ? t("usedTitle") : t("every");
+  $("grid").innerHTML = list.map(card).join("");
+  $("none").textContent = t("none");
+  $("none").classList.toggle("hide", list.length>0);
+  renderFooter();
+  renderBar();
+}
+
+function renderBar(){
+  const n = count();
+  $("cartBtn").disabled = n===0;
+  $("cartBtn").textContent = n===0 ? t("pick") : `${t("cart")} (${n}) · ${money(total())}`;
+}
+
+function orderText(){
+  const lines = PRODUCTS.filter(p => cart[p.id]).map(p => `• #${p.id} ${p.name[lang]} x ${cart[p.id]} = ${money(cart[p.id]*p.price)}`);
+  let s = `${t("hello")}\n${lines.join("\n")}\n${t("delivery")}: ${money(DELIVERY_FEE)}${applied ? `\n${t("discount")} (${applied.code}): -${money(applied.discount)}` : ""}\n${t("total")}: ${money(grand())}`;
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u) s += `\n${t("name")}: ${[u.first_name,u.last_name].filter(Boolean).join(" ")}`;
+  const c = info();
+  if (c.phone) s += `\n${t("phoneL")}: ${c.phone}`;
+  if (c.address) s += `\n${t("addrL")}: ${c.address}`;
+  if (c.note) s += `\n${t("noteL")}: ${c.note}`;
+  return s;
+}
+
+function showCheckout(){
+  $("orderTitle").textContent = t("order");
+  $("lPhone").innerHTML = esc(t("phoneL")) + ' <span class="req">*</span>';
+  $("lAddr").innerHTML = esc(t("addrL")) + ' <span class="req">*</span>';
+  $("lNote").textContent = t("noteL");
+  $("fPhone").placeholder = t("phoneP");
+  $("fAddr").placeholder = t("addrP");
+  $("fNote").placeholder = t("noteP");
+  $("feeNote").textContent = "🚚 " + t("feeNote");
+  $("lCoupon").textContent = t("couponL");
+  $("fCoupon").placeholder = t("couponP");
+  $("applyCoupon").textContent = t("applyL");
+  $("couponBox").classList.toggle("hide", !SCRIPT_URL);
+  renderCouponMsg();
+  $("summary").textContent = orderText();
+  const hasAba = ABA.name || ABA.number || ABA.qr;
+  $("pay").classList.toggle("hide", !hasAba || !!SCRIPT_URL);
+  $("pay").innerHTML = hasAba ? `<b>${t("pay")}</b> · ${money(grand())}
+    ${ABA.qr?`<img src="${esc(ABA.qr)}" alt="ABA QR">`:""}
+    ${ABA.name?`<div>${t("acc")}: <b>${esc(ABA.name)}</b></div>`:""}
+    ${ABA.number?`<div>${t("accno")}: <span class="num">${esc(ABA.number)}</span></div>`:""}
+    <div class="note">${t("payNote")}</div>` : "";
+  const unset = !OWNER_USERNAME || OWNER_USERNAME === "your_username";
+  $("warn").textContent = t("warn");
+  $("warn").classList.toggle("hide", !unset || !!SCRIPT_URL);
+  $("send").disabled = false;
+  $("send").textContent = SCRIPT_URL ? (lang === "km" ? "ដាក់ការកុម្ម៉ង់" : "Place order") : t("send");
+  $("copy").textContent = t("copy");
+  $("back").textContent = t("back");
+  $("sendNote").textContent = SCRIPT_URL ? "" : t("note") + OWNER_USERNAME;
+  $("copy").classList.toggle("hide", !!SCRIPT_URL);
+  closeModal(); $("shop").classList.add("hide"); $("bar").classList.add("hide"); $("checkout").classList.remove("hide");
+  window.scrollTo(0,0);
+}
+function showShop(){
+  closeModal(); $("checkout").classList.add("hide"); $("shop").classList.remove("hide"); $("bar").classList.remove("hide"); renderShop();
+}
+
+/* ---------- product pop-up ---------- */
+let detailId = null, dq = 1;
+const modalOpen = () => !$("modal").classList.contains("hide");
+function showDetail(id){
+  detailId = Number(id); dq = 1;
+  renderDetail();
+  $("modal").classList.remove("hide");
+  document.body.style.overflow = "hidden";
+  $("detail").scrollTop = 0;
+}
+function closeModal(){
+  $("modal").classList.add("hide");
+  document.body.style.overflow = "";
+}
+function renderDetail(){
+  const p = PRODUCTS.find(x => x.id === detailId);
+  if (!p) return;
+  const photo = p.image ? `<img src="${esc(p.image)}" alt="">` : p.emoji;
+  const same = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id);
+  const other = PRODUCTS.filter(x => x.cat !== p.cat);
+  const related = same.concat(other).slice(0, 6);
+  const inCart = cart[p.id] || 0;
+  const n = count();
+  $("mClose").setAttribute("aria-label", t("closeL"));
+  $("detail").innerHTML = `
+    <div class="dphoto ${p.soldOut?"sold":""}" data-sold="${esc(t("sold"))}">${photo}</div>
+    <div class="dname"><span class="pid">#${p.id}</span> ${esc(p.name[lang])}</div>
+    ${p.desc ? `<div class="ddesc"><b>${t("details")}</b>${esc(p.desc[lang])}</div>` : ""}
+    <div class="dmeta">${t("by")} <b>${esc(p.brand||"")}</b> · ${esc(catName(p.cat))}</div>
+    <div class="dprice">${money(p.price)}</div>
+    ${p.soldOut ? "" : `
+    <div class="dlabel">${t("qtyL")}</div>
+    <div class="dqty"><button data-dq="-1" aria-label="-">−</button><span>${dq}</span><button data-dq="1" aria-label="+">+</button></div>`}
+    <div class="mbtns">
+      <button class="big alt" id="addCart" ${p.soldOut?"disabled":""}>${p.soldOut ? t("sold") : "🛒 " + t("addCart")}</button>
+      <button class="big" id="orderNow" ${p.soldOut?"disabled":""}>${p.soldOut ? t("sold") : t("orderNow") + " · " + money(p.price*dq)}</button>
+    </div>
+    ${inCart ? `<div class="incart">🛒 ${t("inCart")}: ${inCart}</div>` : ""}
+    ${n ? `<button class="viewcart" id="viewCart">🛒 ${t("viewCart")} (${n}) · ${money(total())}</button>` : ""}
+    <div class="sec"><h2>${t("related")}</h2></div>
+    <div class="row">${related.map(card).join("")}</div>`;
+}
+function addFromDetail(){
+  const p = PRODUCTS.find(x => x.id === detailId);
+  if (!p || p.soldOut) return;
+  cart[p.id] = (cart[p.id] || 0) + dq;
+  resetCoupon();
+  dq = 1;
+  renderDetail(); renderBar();
+  const b = $("addCart"); if (b) b.textContent = t("added");
+  setTimeout(() => { if (modalOpen()) { const x = $("addCart"); if (x && !x.disabled) x.textContent = "🛒 " + t("addCart"); } }, 1200);
+}
+function orderNow(){
+  const p = PRODUCTS.find(x => x.id === detailId);
+  if (!p || p.soldOut) return;
+  cart[p.id] = (cart[p.id] || 0) + dq;
+  resetCoupon();
+  renderBar();
+  showCheckout();
+}
+
+function copyText(text){
+  const fallback = () => { const a=document.createElement("textarea"); a.value=text; a.style.position="fixed"; a.style.opacity="0"; document.body.appendChild(a); a.select(); try{document.execCommand("copy")}catch(_){} a.remove(); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(fallback); } catch(e){}
+  fallback();
+}
+function showPaid(orderId, amt){
+  const km = lang === "km";
+  $("paid").innerHTML = `
+    <h2 style="margin-top:0">${km ? "បង់ប្រាក់តាម ABA" : "Pay by ABA"}</h2>
+    <div class="box pay">
+      <div>${km ? "លេខកុម្ម៉ង់" : "Order"}: <b>${esc(orderId || "")}</b></div>
+      <div style="font-size:1.5rem;font-weight:700;margin:6px 0">${money(amt)}</div>
+      ${ABA.qr ? `<img src="${esc(ABA.qr)}" alt="ABA QR">` : ""}
+      ${ABA.name ? `<div>${t("acc")}: <b>${esc(ABA.name)}</b></div>` : ""}
+      ${ABA.number ? `<div>${t("accno")}: <span class="num">${esc(ABA.number)}</span></div>` : ""}
+      <div class="note">${km ? "ស្កេនជាមួយ ABA Mobile ឬកម្មវិធី KHQR ផ្សេងៗ ឬរក្សាទុករូប QR។"
+                              : "Scan with ABA Mobile or any KHQR app, or press and hold the QR to save it."}</div>
+    </div>
+    <button class="big" id="shot">${km ? "ខ្ញុំបានបង់ហើយ - ផ្ញើរូបថត" : "I paid - send screenshot"}</button>
+    <div class="two"><button id="done">${km ? "បិទ" : "Close"}</button></div>
+    <div class="note">${km ? "បន្ទាប់ពីបង់ប្រាក់ សូមផ្ញើរូបថតទៅ Bot ដើម្បីបញ្ជាក់ការកុម្ម៉ង់។"
+                            : "After paying, send the payment screenshot to the bot chat so we can confirm your order."}</div>`;
+  $("shop").classList.add("hide"); $("checkout").classList.add("hide"); $("bar").classList.add("hide");
+  $("paid").classList.remove("hide");
+  window.scrollTo(0, 0);
+  $("shot").addEventListener("click", () => {
+    const url = `https://t.me/${BOT_USERNAME}`;
+    try { if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank"); } catch (e) {}
+  });
+  $("done").addEventListener("click", () => { if (tg) tg.close(); });
+}
+async function placeOrder(){
+  const km = lang === "km", btn = $("send"), msg = $("sendNote");
+  const lines = PRODUCTS.filter(p => cart[p.id]).map(p => ({ id: p.id, name: p.name.en, qty: cart[p.id], price: p.price }));
+  const c = info();
+  const badPhone = c.phone.replace(/\D/g, "").length < 8;
+  const badAddr = !c.address;
+  $("fPhone").classList.toggle("err", badPhone);
+  $("fAddr").classList.toggle("err", badAddr);
+  if (badPhone || badAddr) {
+    msg.textContent = t("needInfo");
+    (badPhone ? $("fPhone") : $("fAddr")).focus();
+    return;
+  }
+  btn.disabled = true;
+  msg.textContent = km ? "កំពុងផ្ញើ..." : "Sending...";
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ initData: tg ? tg.initData : "", order: { lines: lines }, customer: c, coupon: applied ? applied.code : "" })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "failed");
+    const amt = data.total != null ? Number(data.total) : grand();
+    Object.keys(cart).forEach(k => delete cart[k]);
+    $("fNote").value = ""; $("fCoupon").value = ""; resetCoupon();
+    showPaid(data.orderId, amt);
+  } catch (err) {
+    btn.disabled = false;
+    if (/^coupon_/.test(err.message) && T[lang][err.message]) {
+      applied = null; couponErr = err.message; renderCouponMsg();
+      $("summary").textContent = orderText();
+      msg.textContent = t(err.message);
+      return;
+    }
+    msg.textContent = km ? "មានបញ្ហា សូមព្យាយាមម្តងទៀត។" : "Something went wrong. Please try again. (" + err.message + ")";
+  }
+}
+async function applyCoupon(){
+  const code = $("fCoupon").value.trim().toUpperCase(), btn = $("applyCoupon"), m = $("couponMsg");
+  if (!code) return;
+  const lines = PRODUCTS.filter(p => cart[p.id]).map(p => ({ id: p.id, name: p.name.en, qty: cart[p.id], price: p.price }));
+  btn.disabled = true; m.className = "cmsg"; m.textContent = "...";
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "coupon", coupon: code, initData: tg ? tg.initData : "", lines: lines })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || "failed");
+    applied = { code: data.code, discount: Number(data.discount) };
+    couponErr = "";
+  } catch (err) {
+    applied = null;
+    couponDetail = String(err && err.message ? err.message : err).slice(0, 120);
+    if (/^coupon_/.test(err.message) && T[lang][err.message]) couponErr = err.message;
+    else if (err.message === "Open the shop from Telegram") couponErr = "needTg";
+    else couponErr = "couponFail";
+  }
+  btn.disabled = false;
+  renderCouponMsg();
+  $("summary").textContent = orderText();
+}
+function sendOrder(){
+  if (SCRIPT_URL) return placeOrder();
+  const text = orderText();
+  copyText(text);
+  const base = `https://t.me/${OWNER_USERNAME}`;
+  const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const url = ios ? base : `${base}?text=${encodeURIComponent(text)}`;
+  if (ios) {
+    $("sendNote").textContent = lang==="km"
+      ? "បានចម្លងការកុម្ម៉ង់ហើយ។ សូម Paste ក្នុង Chat រួចចុចផ្ញើ។"
+      : "Order copied. Paste it in the chat and press send.";
+  }
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url,"_blank");
+}
+async function copyOrder(){
+  await copyText(orderText());
+  const old = $("copy").textContent; $("copy").textContent = t("copied");
+  setTimeout(() => $("copy").textContent = old, 1500);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-id]");
+  if (b){
+    const id=b.dataset.id; cart[id]=Math.max(0,(cart[id]||0)+Number(b.dataset.d)); if(!cart[id]) delete cart[id];
+    resetCoupon();
+    renderShop(); if (modalOpen()) renderDetail();
+    return;
+  }
+  const o = e.target.closest("[data-open]");
+  if (o){ showDetail(o.dataset.open); return; }
+  const d = e.target.closest("button[data-dq]");
+  if (d){ dq = Math.max(1, Math.min(99, dq + Number(d.dataset.dq))); renderDetail(); return; }
+  if (e.target.closest("#addCart")){ addFromDetail(); return; }
+  if (e.target.closest("#orderNow")){ orderNow(); return; }
+  if (e.target.closest("#viewCart")){ showCheckout(); return; }
+  if (e.target.closest("#mClose") || e.target.closest("#mBack")){ closeModal(); return; }
+  const c = e.target.closest("button[data-cat]");
+  if (c){ cat=c.dataset.cat; usedOnly=false; renderShop(); }
+});
+const toAll = () => $("allAnchor").scrollIntoView({behavior:"smooth", block:"start"});
+$("heroBtn").addEventListener("click", toAll);
+$("viewAll").addEventListener("click", toAll);
+$("usedAll").addEventListener("click", () => { cat = "all"; usedOnly = true; renderShop(); toAll(); });
+$("search").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); renderShop(); });
+$("cartBtn").addEventListener("click", showCheckout);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && modalOpen()) closeModal(); });
+$("back").addEventListener("click", showShop);
+$("send").addEventListener("click", sendOrder);
+$("copy").addEventListener("click", copyOrder);
+$("applyCoupon").addEventListener("click", applyCoupon);
+
+function setLang(l){
+  lang=l; $("en").classList.toggle("on",l==="en"); $("km").classList.toggle("on",l==="km");
+  document.documentElement.lang = l==="km"?"km":"en";
+  if (!$("checkout").classList.contains("hide")) showCheckout();
+  else { renderShop(); if (modalOpen()) renderDetail(); }
+}
+$("en").addEventListener("click", () => setLang("en"));
+$("km").addEventListener("click", () => setLang("km"));
+(function(){
+  const img = $("banner");
+  if (BANNER) {
+    img.onerror = () => { img.hidden = true; document.querySelector(".hero .deco").style.display = ""; };
+    img.onload = () => { document.querySelector(".hero .deco").style.display = "none"; };
+    img.src = BANNER; img.hidden = false;
+  }
+})();
+renderShop();
+</script>
+</body>
+</html>
